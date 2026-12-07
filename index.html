@@ -236,8 +236,16 @@ function orientar() {
   afuera = centroR.clone().sub(centroM); afuera.addScaledVector(arriba, -afuera.dot(arriba));
   if (afuera.length() < 1e-3) { afuera = new THREE.Vector3(1, 0, 0); afuera.addScaledVector(arriba, -afuera.dot(arriba)); }
   afuera.normalize();
-  const tam = cajaR.getSize(new THREE.Vector3()).length() || 20;
+  let tam = cajaR.getSize(new THREE.Vector3()).length() || 20;
   dist = Math.max(tam * 2.4, 55);
+  // Con las dos arcadas visibles, alejar lo suficiente para ver la oclusión completa de ambos modelos
+  const mods = vis.filter((m) => !esResta(m));
+  if (ambas && mods.length) {
+    const cajaM = new THREE.Box3(); mods.forEach((m) => cajaM.expandByObject(m));
+    centroR.lerp(cajaM.getCenter(new THREE.Vector3()), 0.5);
+    tam = Math.max(tam, cajaM.getSize(new THREE.Vector3()).length() * 0.6);
+    dist = Math.max(tam * 2.4, 55);
+  }
   camera.near = 0.5; camera.far = dist * 20; camera.updateProjectionMatrix();
   controls.minDistance = tam * 0.5; controls.maxDistance = dist * 4;
 }
