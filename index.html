@@ -82,7 +82,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { TrackballControls } from 'three/addons/controls/TrackballControls.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const $ = (s) => document.querySelector(s);
@@ -151,8 +151,10 @@ const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 2000);
 scene.add(new THREE.HemisphereLight(0xffffff, 0xc6d2da, 1.5));
 const l1 = new THREE.DirectionalLight(0xffffff, 1.35), l2 = new THREE.DirectionalLight(0xffffff, 0.45);
 camera.add(l1, l2); l1.position.set(0.6, 0.9, 1); l2.position.set(-1, -0.5, 0.4); scene.add(camera);
-const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true; controls.enablePan = false; controls.rotateSpeed = 0.8;
+// Giro libre en cualquier dirección (sin topes en los polos), con inercia suave
+const controls = new TrackballControls(camera, renderer.domElement);
+controls.rotateSpeed = 3.2; controls.zoomSpeed = 1.1; controls.noPan = true;
+controls.staticMoving = false; controls.dynamicDampingFactor = 0.14;
 
 const grupo = new THREE.Group(); scene.add(grupo);
 const mallas = [];
@@ -294,7 +296,7 @@ for (const m of mallas) {
 }
 pintarChips(); orientar(); V.todo();
 
-function ajustar() { const w = vista.clientWidth, h = vista.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+function ajustar() { const w = vista.clientWidth, h = vista.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); controls.handleResize(); }
 window.addEventListener('resize', ajustar); ajustar();
 $('#estado').hidden = true; $('#vistas').hidden = false; $('#ayuda').hidden = false;
 setTimeout(() => $('#ayuda').hidden = true, 6000);
