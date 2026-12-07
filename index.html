@@ -2,46 +2,75 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0F3248">
 <title>Diseño · Precision 3D Dental Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Lato:wght@400;700&display=swap" rel="stylesheet">
 <style>
-  :root { --azul: #16405c; --azul2: #0e2c40; --claro: #eef3f7; --texto: #1d2b36; --gris: #6b7a86; }
+  :root { --navy: #0F3248; --azul: #15415A; --cel: #27E3F3; --cel2: #0E8FA0; --fondo: #EEF3F6; --txt: #1E2B33; --sub: #507183; --H: Montserrat, system-ui, sans-serif; --B: Lato, system-ui, sans-serif; }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  html, body { margin: 0; height: 100%; font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; color: var(--texto); background: #fff; }
-  body { display: flex; flex-direction: column; }
-  header { background: linear-gradient(135deg, var(--azul2), var(--azul)); color: #fff; padding: 14px 18px 12px; }
-  header .marca { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
-  header h1 { margin: 4px 0 0; font-size: 20px; font-weight: 600; }
-  #vista { position: relative; flex: 1; min-height: 320px; background: radial-gradient(circle at 50% 40%, #ffffff 0%, var(--claro) 70%); }
+  html, body { margin: 0; height: 100%; font-family: var(--B); color: var(--txt); background: var(--fondo); }
+  body { display: flex; flex-direction: column; min-height: 100%; }
+  header { background: var(--navy); color: #fff; padding: 14px 18px; padding-top: max(14px, env(safe-area-inset-top)); display: flex; align-items: center; gap: 14px; }
+  header img { height: 44px; width: auto; flex: none; }
+  header .t { min-width: 0; }
+  header .m { font: 700 10.5px var(--H); letter-spacing: .16em; text-transform: uppercase; color: #9DB8C7; }
+  header h1 { margin: 3px 0 0; font: 800 19px var(--H); line-height: 1.2; }
+  header h1 span { color: var(--cel); }
+  #vista { position: relative; flex: 1; min-height: 360px; background: radial-gradient(circle at 50% 38%, #ffffff 0%, #E4ECF1 75%); }
   #vista canvas { display: block; width: 100%; height: 100%; touch-action: none; }
-  #estado { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; color: var(--gris); font-size: 15px; }
-  #ayuda { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; font-size: 12px; color: var(--gris); pointer-events: none; }
-  #controles { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; }
-  #controles button { border: 0; background: rgba(255,255,255,.9); color: var(--azul); font-size: 12px; padding: 7px 10px; border-radius: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
-  footer { padding: 14px 18px 18px; font-size: 12.5px; line-height: 1.5; color: var(--gris); border-top: 1px solid #e3e9ee; }
-  footer p { margin: 0 0 6px; }
-  footer .firma { margin-top: 10px; color: var(--azul); font-weight: 600; }
+  #estado { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 14px; align-items: center; justify-content: center; text-align: center; padding: 24px; color: var(--sub); font-size: 15px; }
+  #estado .barra { width: 180px; height: 6px; border-radius: 3px; background: #D5E1E8; overflow: hidden; }
+  #estado .barra div { height: 6px; width: 0; background: var(--cel2); transition: width .2s; }
+  .chips { position: absolute; left: 12px; right: 12px; top: 12px; display: flex; gap: 8px; flex-wrap: wrap; pointer-events: none; }
+  .chips button, .vistas button { pointer-events: auto; border: 0; cursor: pointer; font: 700 12.5px var(--H); border-radius: 999px; padding: 9px 14px; min-height: 38px; box-shadow: 0 1px 4px rgba(15,50,72,.18); display: inline-flex; align-items: center; gap: 7px; }
+  .chips button { background: #fff; color: var(--azul); }
+  .chips button[aria-pressed="false"] { background: rgba(255,255,255,.65); color: #7C93A1; }
+  .chips button.arc { background: var(--azul); color: #fff; }
+  .chips button.arc[aria-pressed="false"] { background: rgba(255,255,255,.85); color: var(--azul); }
+  .chips i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+  .chips button[aria-pressed="false"] i { opacity: .35; }
+  .vistas { position: absolute; left: 0; right: 0; bottom: 14px; display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; padding: 0 10px; }
+  .vistas button { background: var(--azul); color: #fff; }
+  .vistas button:active { background: var(--navy); }
+  #ayuda { position: absolute; left: 0; right: 0; bottom: 62px; text-align: center; font-size: 12px; color: var(--sub); pointer-events: none; }
+  footer { background: #fff; padding: 18px 18px; padding-bottom: max(18px, env(safe-area-inset-bottom)); font-size: 13.5px; line-height: 1.55; color: #2B3E49; }
+  footer .prod { display: flex; gap: 10px; align-items: flex-start; background: #EAF8F2; color: #1C5E44; border-radius: 12px; padding: 12px 14px; font-weight: 700; margin-bottom: 12px; }
+  footer p { margin: 0 0 8px; }
+  footer .nota { color: var(--sub); font-size: 12.5px; }
+  footer .firma { margin-top: 14px; padding-top: 12px; border-top: 1px solid #E6EEF2; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font: 700 12px var(--H); color: var(--azul); }
+  footer .firma span { color: var(--sub); font-weight: 600; }
+  @media (min-width: 900px) { header { padding-left: 28px; } footer { padding-left: 28px; padding-right: 28px; } }
 </style>
 </head>
 <body>
 <header>
-  <div class="marca">Precision 3D Dental Lab</div>
-  <h1 id="titulo">Diseño de su caso</h1>
-</header>
-<div id="vista">
-  <div id="estado">Cargando diseño…</div>
-  <div id="controles" hidden>
-    <button id="btnFrente">Frente</button>
-    <button id="btnOclusal">Oclusal</button>
+  <img src="logo.png" alt="Precision Dental 3D">
+  <div class="t">
+    <div class="m">Diseño digital de su caso</div>
+    <h1 id="titulo">Diseño de su caso</h1>
   </div>
+</header>
+<main id="vista">
+  <div id="estado"><div id="estadoTxt">Cargando diseño…</div><div class="barra"><div id="barra"></div></div></div>
+  <div class="chips" id="chips" hidden></div>
   <div id="ayuda" hidden>Gire con un dedo · acerque con dos</div>
-</div>
+  <nav class="vistas" id="vistas" hidden aria-label="Vistas">
+    <button type="button" data-v="oclusal">Oclusal</button>
+    <button type="button" data-v="vestibular">Vestibular</button>
+    <button type="button" data-v="lingual">Lingual</button>
+    <button type="button" data-v="todo">Centrar</button>
+  </nav>
+</main>
 <footer>
-  <p>Diseño elaborado por nuestro equipo técnico con base en su orden, el escaneo y los parámetros del material. La vista en pantalla no refleja el color, el brillo ni el ajuste final: la pieza se termina y se verifica sobre el modelo.</p>
-  <p>Si hay alguna indicación clínica que no nos haya compartido, avísenos el mismo día.</p>
-  <div class="firma">Precision 3D Dental Lab</div>
+  <div class="prod"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M20 6 9 17l-5-5"/></svg><span>Su caso ya está en producción. Le avisamos en cuanto esté listo para entrega.</span></div>
+  <p>Diseño elaborado por nuestro equipo técnico con base en su orden, el escaneo y los parámetros del material.</p>
+  <p>Si tiene alguna indicación clínica que no nos haya compartido, respóndanos hoy mismo en el chat donde le enviamos este enlace.</p>
+  <p class="nota">La vista en pantalla es una referencia: no refleja el color, el brillo ni el ajuste final. La pieza se termina y se verifica sobre el modelo antes de entregarse.</p>
+  <div class="firma">Precision 3D Dental Lab<span id="fecha"></span></div>
 </footer>
 
 <script type="importmap">
@@ -56,77 +85,183 @@ import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
-const estado = document.getElementById('estado');
-const fallo = (t) => { estado.textContent = t; estado.hidden = false; };
+const $ = (s) => document.querySelector(s);
+const fallo = (t) => { $('#estadoTxt').textContent = t; $('#barra').parentElement.hidden = true; $('#estado').hidden = false; };
 const codigo = new URLSearchParams(location.search).get('c');
 if (!codigo || !/^[a-z0-9]{6,32}$/i.test(codigo)) { fallo('Enlace no válido.'); throw new Error('sin código'); }
 const base = `d/${codigo}/`;
 
 let info;
-try {
-  const r = await fetch(base + 'info.json', { cache: 'no-store' });
+try { const r = await fetch(base + 'info.json', { cache: 'no-store' }); if (!r.ok) throw new Error(r.status); info = await r.json(); }
+catch (e) { fallo('Este diseño ya no está disponible o el enlace no es correcto.'); throw e; }
+if (info.expira && new Date(info.expira + 'T23:59:59') < new Date()) { fallo('Este enlace ya expiró. Si necesita ver el diseño, escríbanos por WhatsApp.'); throw new Error('expirado'); }
+
+const titulo = info.titulo || 'Diseño de su caso';
+const i = titulo.indexOf('·');
+$('#titulo').innerHTML = '';
+$('#titulo').append(i > 0 ? titulo.slice(0, i).trim() + ' ' : titulo);
+if (i > 0) { const s = document.createElement('span'); s.textContent = titulo.slice(i + 1).trim(); $('#titulo').append(s); }
+document.title = titulo + ' · Precision 3D Dental Lab';
+if (info.creado) $('#fecha').textContent = new Date(info.creado + 'T12:00').toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' });
+
+// Capas: formato nuevo (capas con tipo) o el anterior (solo archivos STL de la restauración)
+const capas = Array.isArray(info.capas) && info.capas.length ? info.capas : (info.archivos || []).map((a) => ({ archivo: a, tipo: 'restauracion' }));
+const ESTILO = {
+  restauracion: { nombre: 'Diseño', color: 0xF3EEE4, chip: '#F3E9D6', m: () => new THREE.MeshPhysicalMaterial({ color: 0xF3EEE4, roughness: 0.38, clearcoat: 0.4, clearcoatRoughness: 0.35, sheen: 0.25 }) },
+  modelo: { nombre: 'Modelo', chip: '#B9C3CB', m: () => new THREE.MeshStandardMaterial({ color: 0xBFC8CF, roughness: 0.85, side: THREE.DoubleSide }) },
+  antagonista: { nombre: 'Antagonista', chip: '#9FB7C9', m: () => new THREE.MeshStandardMaterial({ color: 0xA9BDCB, roughness: 0.85, transparent: true, opacity: 0.55, depthWrite: false }) }
+};
+
+// Formato PD3M (lo genera el programa del laboratorio): gzip de cabecera + posiciones cuantizadas + índices
+async function leerPD3M(buf) {
+  const ds = new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip')));
+  const b = await ds.arrayBuffer(), dv = new DataView(b);
+  if (String.fromCharCode(...new Uint8Array(b, 0, 4)) !== 'PD3M') throw new Error('Formato no válido');
+  const nv = dv.getUint32(8, true), nt = dv.getUint32(12, true);
+  const mn = [0, 1, 2].map((k) => dv.getFloat32(16 + 4 * k, true)), sc = [0, 1, 2].map((k) => dv.getFloat32(28 + 4 * k, true));
+  const q = new Uint16Array(b.slice(40, 40 + nv * 6)), pos = new Float32Array(nv * 3);
+  for (let j = 0; j < nv * 3; j++) pos[j] = mn[j % 3] + q[j] * sc[j % 3];
+  const off = 40 + nv * 6, idx = nv > 65535 ? new Uint32Array(b.slice(off, off + nt * 12)) : new Uint16Array(b.slice(off, off + nt * 6));
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setIndex(new THREE.BufferAttribute(idx, 1));
+  return g;
+}
+async function cargar(capa, avance) {
+  const r = await fetch(base + encodeURIComponent(capa.archivo));
   if (!r.ok) throw new Error(r.status);
-  info = await r.json();
-} catch (e) { fallo('Este diseño ya no está disponible o el enlace no es correcto.'); throw e; }
+  const total = +r.headers.get('content-length') || 0, partes = [];
+  let n = 0; const rd = r.body.getReader();
+  for (;;) { const { done, value } = await rd.read(); if (done) break; partes.push(value); n += value.length; if (total) avance(n / total); }
+  const buf = await new Blob(partes).arrayBuffer();
+  let g;
+  if (/\.pd3m(\.gz)?$/i.test(capa.archivo)) g = await leerPD3M(buf);
+  else { g = new STLLoader().parse(buf); g.deleteAttribute('normal'); g = mergeVertices(g, 1e-4); }
+  g.computeVertexNormals();
+  return g;
+}
 
-if (info.expira && new Date(info.expira) < new Date()) { fallo('Este enlace ya expiró. Si necesita ver el diseño, escríbanos por WhatsApp.'); throw new Error('expirado'); }
-document.getElementById('titulo').textContent = info.titulo || 'Diseño de su caso';
-document.title = (info.titulo || 'Diseño') + ' · Precision 3D Dental Lab';
-
-const vista = document.getElementById('vista');
+const vista = $('#vista');
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-vista.appendChild(renderer.domElement);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+vista.prepend(renderer.domElement);
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 2000);
-scene.add(new THREE.HemisphereLight(0xffffff, 0xc9d3da, 1.6));
-const luz1 = new THREE.DirectionalLight(0xffffff, 1.3); luz1.position.set(1, 1.2, 1.5);
-const luz2 = new THREE.DirectionalLight(0xffffff, 0.5); luz2.position.set(-1.2, -0.4, -1);
-scene.add(luz1, luz2);
+const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 2000);
+scene.add(new THREE.HemisphereLight(0xffffff, 0xc6d2da, 1.5));
+const l1 = new THREE.DirectionalLight(0xffffff, 1.35), l2 = new THREE.DirectionalLight(0xffffff, 0.45);
+camera.add(l1, l2); l1.position.set(0.6, 0.9, 1); l2.position.set(-1, -0.5, 0.4); scene.add(camera);
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true;
-controls.enablePan = false;
+controls.enableDamping = true; controls.enablePan = false; controls.rotateSpeed = 0.8;
 
-// Material tipo zirconia: blanco cálido, semimate
-const material = new THREE.MeshPhysicalMaterial({ color: 0xf3eee4, roughness: 0.42, metalness: 0, clearcoat: 0.35, clearcoatRoughness: 0.4, sheen: 0.2 });
-const grupo = new THREE.Group();
-scene.add(grupo);
-
-const loader = new STLLoader();
+const grupo = new THREE.Group(); scene.add(grupo);
+const mallas = [];
 try {
-  for (const f of info.archivos) {
-    let geo = await loader.loadAsync(base + encodeURIComponent(f));
-    geo.deleteAttribute('normal');
-    geo = mergeVertices(geo, 1e-4);   // superficie suave
-    geo.computeVertexNormals();
-    grupo.add(new THREE.Mesh(geo, material));
+  let k = 0;
+  for (const c of capas) {
+    const tipo = ESTILO[c.tipo] ? c.tipo : 'restauracion';
+    const g = await cargar(c, (f) => { $('#barra').style.width = Math.round(100 * (k + f) / capas.length) + '%'; });
+    const mesh = new THREE.Mesh(g, ESTILO[tipo].m());
+    if (tipo === 'antagonista') mesh.renderOrder = 2;
+    mesh.userData = { tipo, nombre: c.nombre || ESTILO[tipo].nombre };
+    grupo.add(mesh); mallas.push(mesh); k++;
   }
 } catch (e) { fallo('No se pudo cargar el diseño. Intente de nuevo en un momento.'); throw e; }
 
-// Centrar y encuadrar
-const caja = new THREE.Box3().setFromObject(grupo);
-const centro = caja.getCenter(new THREE.Vector3());
-grupo.position.sub(centro);
-const tam = caja.getSize(new THREE.Vector3()).length();
-const dist = tam * 1.6;
-function vistaFrente() { camera.position.set(0, -dist * 0.35, dist); camera.up.set(0, 1, 0); controls.target.set(0, 0, 0); controls.update(); }
-function vistaOclusal() { camera.position.set(0, 0, dist); camera.up.set(0, 1, 0); controls.target.set(0, 0, 0); controls.update(); }
-camera.near = tam / 100; camera.far = tam * 20; camera.updateProjectionMatrix();
-controls.minDistance = tam * 0.4; controls.maxDistance = tam * 5;
-vistaFrente();
-document.getElementById('btnFrente').onclick = vistaFrente;
-document.getElementById('btnOclusal').onclick = vistaOclusal;
+// Arcadas: si hay trabajo en ambas, se muestra una a la vez (la otra queda como antagonista)
+const arcDe = (c) => c.arcada || (/\b([1-4])[1-8]\b/.exec(c.nombre || '') ? (/\b[12][1-8]\b/.test(c.nombre) ? 'sup' : 'inf') : '');
+mallas.forEach((m, j) => { m.userData.arcada = arcDe(capas[j]); m.userData.tipoOrig = m.userData.tipo; });
+const arcadas = [...new Set(mallas.filter((m) => m.userData.tipo === 'restauracion' && m.userData.arcada).map((m) => m.userData.arcada))];
+const matAnta = ESTILO.antagonista.m();
 
-function ajustar() {
-  const w = vista.clientWidth, h = vista.clientHeight;
-  renderer.setSize(w, h, false);
-  camera.aspect = w / h; camera.updateProjectionMatrix();
+// Eje oclusal = suma de normales (ponderadas por área) del escaneo: una superficie abierta "mira" hacia donde se escaneó
+function ejes(geo) {
+  const p = geo.attributes.position.array, ix = geo.index ? geo.index.array : null, n = p.length / 3;
+  const c = new THREE.Vector3(); for (let j = 0; j < n; j++) { c.x += p[j * 3]; c.y += p[j * 3 + 1]; c.z += p[j * 3 + 2]; } c.divideScalar(n);
+  const v = new THREE.Vector3(), A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3();
+  const nt = ix ? ix.length / 3 : n / 3;
+  for (let t = 0; t < nt; t++) {
+    const i0 = ix ? ix[t * 3] : t * 3, i1 = ix ? ix[t * 3 + 1] : t * 3 + 1, i2 = ix ? ix[t * 3 + 2] : t * 3 + 2;
+    A.fromArray(p, i0 * 3); B.fromArray(p, i1 * 3).sub(A); C.fromArray(p, i2 * 3).sub(A);
+    v.add(B.cross(C));
+  }
+  if (v.length() < 1e-9) v.set(0, 0, 1);
+  return { centro: c, normal: v.normalize() };
 }
-window.addEventListener('resize', ajustar);
-ajustar();
-estado.hidden = true;
-document.getElementById('controles').hidden = false;
-document.getElementById('ayuda').hidden = false;
+
+let centroR = new THREE.Vector3(), arriba = new THREE.Vector3(0, 0, 1), afuera = new THREE.Vector3(1, 0, 0), dist = 40;
+// Eje oclusal = dirección de menor variación del modelo; sentido = hacia donde queda la restauración
+function orientar() {
+  const resta = mallas.filter((m) => m.userData.tipo === 'restauracion' && m.visible);
+  const modelo = mallas.find((m) => m.userData.tipo === 'modelo');
+  const cajaR = new THREE.Box3(); (resta.length ? resta : mallas).forEach((m) => cajaR.expandByObject(m));
+  centroR = cajaR.getCenter(new THREE.Vector3());
+  let centroM = centroR.clone(); arriba = new THREE.Vector3(0, 0, 1);
+  try {
+    const e = ejes((modelo || resta[0] || mallas[0]).geometry); arriba = e.normal; centroM = e.centro;
+    if (modelo && centroR.clone().sub(centroM).dot(arriba) < 0) arriba.negate();
+  } catch (e) { }
+  afuera = centroR.clone().sub(centroM); afuera.addScaledVector(arriba, -afuera.dot(arriba));
+  if (afuera.length() < 1e-3) afuera = new THREE.Vector3(1, 0, 0).addScaledVector(arriba, -arriba.x);
+  afuera.normalize();
+  const tam = cajaR.getSize(new THREE.Vector3()).length() || 20;
+  dist = Math.max(tam * 2.4, 40);
+  camera.near = 0.5; camera.far = dist * 20; camera.updateProjectionMatrix();
+  controls.minDistance = tam * 0.5; controls.maxDistance = dist * 4;
+}
+function mirar(dir, up) {
+  controls.target.copy(centroR);
+  camera.position.copy(centroR).addScaledVector(dir.clone().normalize(), dist);
+  camera.up.copy(up); camera.lookAt(centroR); controls.update();
+}
+const V = {
+  oclusal: () => mirar(arriba, afuera.clone().negate()),
+  vestibular: () => mirar(afuera.clone().addScaledVector(arriba, 0.35), arriba),
+  lingual: () => mirar(afuera.clone().negate().addScaledVector(arriba, 0.35), arriba),
+  todo: () => mirar(arriba.clone().multiplyScalar(0.9).add(afuera.clone().multiplyScalar(0.7)), arriba)
+};
+document.querySelectorAll('#vistas button').forEach((b) => b.onclick = () => V[b.dataset.v]());
+
+// Botones para mostrar u ocultar cada capa (el antagonista empieza oculto)
+const chips = $('#chips');
+function activar(arc) {
+  chips.innerHTML = '';
+  if (arcadas.length > 1) {
+    for (const a of arcadas) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'arc';
+      b.setAttribute('aria-pressed', String(a === arc));
+      b.textContent = a === 'sup' ? 'Superior' : 'Inferior';
+      b.onclick = () => { if (a !== arc) activar(a); };
+      chips.append(b);
+    }
+  }
+  for (const m of mallas) {
+    const u = m.userData, otra = arc && u.arcada && u.arcada !== arc;
+    if (u.tipoOrig === 'restauracion') { u.tipo = 'restauracion'; m.visible = !otra; if (otra) continue; }
+    else {
+      u.tipo = otra || u.tipoOrig === 'antagonista' ? 'antagonista' : 'modelo';
+      m.material = u.tipo === 'antagonista' ? matAnta : (u.matModelo ||= m.material);
+      m.renderOrder = u.tipo === 'antagonista' ? 2 : 0;
+      m.visible = u.tipo !== 'antagonista';
+    }
+    const b = document.createElement('button'); b.type = 'button';
+    b.setAttribute('aria-pressed', String(m.visible));
+    b.innerHTML = `<i style="background:${ESTILO[u.tipo].chip}"></i>`;
+    b.append(u.tipo === 'antagonista' && otra ? 'Antagonista' : u.nombre);
+    b.onclick = () => { m.visible = !m.visible; b.setAttribute('aria-pressed', String(m.visible)); };
+    chips.append(b);
+  }
+  chips.hidden = chips.children.length < 2;
+  orientar(); V.todo();
+}
+// Guarda el material de modelo antes de cambiarlo
+mallas.forEach((m) => { if (m.userData.tipoOrig !== 'restauracion') m.userData.matModelo = m.material; });
+activar(arcadas[0] || '');
+
+function ajustar() { const w = vista.clientWidth, h = vista.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+window.addEventListener('resize', ajustar); ajustar();
+$('#estado').hidden = true; $('#vistas').hidden = false; $('#ayuda').hidden = false;
+setTimeout(() => $('#ayuda').hidden = true, 6000);
 renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
 </script>
 </body>
