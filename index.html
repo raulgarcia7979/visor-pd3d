@@ -73,6 +73,22 @@
   <div class="firma">Precision 3D Dental Lab<span id="fecha"></span></div>
 </footer>
 
+<script>
+// Red de seguridad para teléfonos viejos: si en 25 s el visor no arrancó, se explica qué hacer en vez de dejar la pantalla en blanco
+(function () {
+  var msg = 'Su teléfono no pudo abrir el visor 3D. Suele arreglarse actualizando el sistema del teléfono (iPhone: Ajustes › General › Actualización de software) o abriendo este enlace en Chrome. Si no, respóndanos en el chat y le mandamos fotos del diseño.';
+  function aviso() {
+    if (window.__visorListo) return;
+    var t = document.getElementById('estadoTxt'), b = document.getElementById('barra'), e = document.getElementById('estado');
+    if (!t || !e) return;
+    if (t.textContent && t.textContent.indexOf('Cargando') !== 0) return; // ya hay otro mensaje
+    t.textContent = msg; if (b) b.parentElement.hidden = true; e.hidden = false;
+  }
+  window.__visorAviso = aviso;
+  setTimeout(aviso, 25000);
+})();
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/es-module-shims@1.10.1/dist/es-module-shims.js"></script>
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -114,8 +130,10 @@ const ESTILO = {
 
 // Formato PD3M (lo genera el programa del laboratorio): gzip de cabecera + posiciones cuantizadas + índices
 async function leerPD3M(buf) {
-  const ds = new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip')));
-  const b = await ds.arrayBuffer(), dv = new DataView(b);
+  let b;
+  if (typeof DecompressionStream === 'function') b = await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  else { const { gunzipSync } = await import('https://cdn.jsdelivr.net/npm/fflate@0.8.2/esm/browser.js'); const u = gunzipSync(new Uint8Array(buf)); b = u.buffer.slice(u.byteOffset, u.byteOffset + u.byteLength); } // iPhone con iOS anterior a 16.4
+  const dv = new DataView(b);
   if (String.fromCharCode(...new Uint8Array(b, 0, 4)) !== 'PD3M') throw new Error('Formato no válido');
   const nv = dv.getUint32(8, true), nt = dv.getUint32(12, true);
   const mn = [0, 1, 2].map((k) => dv.getFloat32(16 + 4 * k, true)), sc = [0, 1, 2].map((k) => dv.getFloat32(28 + 4 * k, true));
@@ -142,7 +160,8 @@ async function cargar(capa, avance) {
 }
 
 const vista = $('#vista');
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch (e) { window.__visorAviso(); throw e; } // sin 3D (WebGL apagado o teléfono muy viejo)
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 vista.prepend(renderer.domElement);
@@ -306,7 +325,7 @@ pintarChips(); orientar(); V.todo();
 
 function ajustar() { const w = vista.clientWidth, h = vista.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); controls.handleResize(); }
 window.addEventListener('resize', ajustar); ajustar();
-$('#estado').hidden = true; $('#vistas').hidden = false; $('#ayuda').hidden = false;
+window.__visorListo = true; $('#estado').hidden = true; $('#vistas').hidden = false; $('#ayuda').hidden = false;
 setTimeout(() => $('#ayuda').hidden = true, 6000);
 renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
 </script>
