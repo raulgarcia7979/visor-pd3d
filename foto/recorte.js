@@ -54,8 +54,8 @@ function limpia(img,mask){
   const im=g.getImageData(0,0,w,h),d=im.data,m=mask.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data,n=w*h,s=new Float32Array(n);
   for(let i=0;i<n;i++)s[i]=m[i*4+3]>250?1:0;
   const er=box(s,w,h,2);for(let i=0;i<n;i++)s[i]=er[i]>.99?1:0;
-  const r=Math.max(5,Math.round(Math.max(w,h)/110)),S=box(s,w,h,r),K=[0,1,2].map(k=>{const a=new Float32Array(n);for(let i=0;i<n;i++)a[i]=s[i]*d[i*4+k];return box(a,w,h,r)});
-  for(let i=0;i<n;i++){if(m[i*4+3]>2&&!s[i]&&S[i]>.01){for(let k=0;k<3;k++)d[i*4+k]=K[k][i]/S[i];d[i*4+3]=255*Math.min(1,(1-er[i])*1.6)}else d[i*4+3]=0}
+  const r=Math.max(7,Math.round(Math.max(w,h)/90)),S=box(s,w,h,r),K=[0,1,2].map(k=>{const a=new Float32Array(n);for(let i=0;i<n;i++)a[i]=s[i]*d[i*4+k];return box(a,w,h,r)});
+  for(let i=0;i<n;i++){if(!s[i]&&S[i]>.01){for(let k=0;k<3;k++)d[i*4+k]=K[k][i]/S[i];d[i*4+3]=255*Math.min(1,(1-er[i])*1.6)}else d[i*4+3]=0}
   g.putImageData(im,0,0);
   const o=lz(img.width,img.height),x=o.getContext('2d');x.drawImage(img,0,0);x.imageSmoothingQuality='high';x.drawImage(c,0,0,o.width,o.height);
   x.globalCompositeOperation='destination-in';x.drawImage(mask,0,0,o.width,o.height);return o}
