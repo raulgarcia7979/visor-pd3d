@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Envíos 3D</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0F3248">
+<link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Envíos 3D"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{--navy:#0F3248;--cel:#27E3F3;--cel2:#0E8FA0;--fondo:#EEF3F6;--txt:#1E2B33;--sub:#507183;--borde:#D5E1E8;--ok:#1C7A55;--mal:#B4472F}
+*{box-sizing:border-box}body{margin:0;font:16px/1.4 -apple-system,'Segoe UI',Roboto,sans-serif;background:var(--fondo);color:var(--txt)}
+header{background:var(--navy);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 0;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:20px;font-weight:800}header .act{font-size:12px;color:#B9CFDB;margin-top:2px}
+.tabs{display:flex;gap:4px;margin-top:10px}.tabs button{flex:1;border:0;background:transparent;color:#B9CFDB;font:700 15px inherit;padding:10px 4px 12px;border-bottom:3px solid transparent}
+.tabs button.on{color:#fff;border-color:var(--cel)}.tabs b{background:var(--cel);color:var(--navy);border-radius:9px;padding:0 7px;font-size:12px;margin-left:4px}
+main{padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px))}.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(15,50,72,.08)}
+.t{font-weight:800;font-size:17px;color:var(--navy)}.s{color:var(--sub);font-size:14px;margin-top:2px}
+.btn{display:block;width:100%;text-align:center;border:0;border-radius:12px;padding:14px;font:800 16px inherit;margin-top:10px;text-decoration:none;cursor:pointer}
+.b1{background:#000;color:#fff}.b2{background:var(--cel2);color:#fff}.b3{background:#25D366;color:#fff}.bsec{background:#E4EDF2;color:var(--navy)}
+.btn[disabled]{opacity:.5}
+input{width:100%;font:16px inherit;padding:12px;border:1px solid var(--borde);border-radius:10px;margin-top:8px}
+.fila{display:flex;gap:8px}.fila input{flex:1}.fila button{flex:none;margin-top:8px;border:0;border-radius:10px;background:#E4EDF2;color:var(--navy);font:700 14px inherit;padding:0 14px}
+.paso{font-size:13px;font-weight:700;color:var(--cel2);margin-top:12px;text-transform:uppercase;letter-spacing:.03em}
+.ok{color:var(--ok);font-weight:700}.mal{color:var(--mal);font-weight:700}.aviso{background:#FFF4E0;color:#7A4A05;border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+.vacio{color:var(--sub);text-align:center;padding:30px 10px}.doc{padding:12px 4px;border-bottom:1px solid var(--borde);cursor:pointer}.doc:last-child{border:0}
+.hid{display:none}
+</style></head><body>
+<header><h1>Envíos · Precisión Dental 3D</h1><div class="act" id="act">Cargando…</div>
+<div class="tabs"><button data-t="ent" class="on">Entregar<b id="nEnt" style="display:none"></b></button><button data-t="rec">Recoger</button><button data-t="cam">En camino<b id="nCam" style="display:none"></b></button></div></header>
+<main>
+<div id="avisoPC" class="aviso hid"></div>
+<section id="ent"></section>
+<section id="rec" class="hid"><div class="card"><input id="busca" placeholder="Busca al doctor…" autocomplete="off"><div id="docs"></div></div><div id="recSel"></div></section>
+<section id="cam" class="hid"></section>
+</main>
+<script>
+// El acceso va en el link (después de #), nunca en este archivo: #<implementación>.<clave>
+const ACCESO = (() => {
+  const leer = (t) => { let m = /#([\w-]{40,})\.([^\s&#]+)/.exec(t) || /\/macros\/s\/([\w-]{40,})\/exec\?k=([^\s&#]+)/.exec(t); return m && { id: m[1], k: decodeURIComponent(m[2]) }; };
+  let a = leer(location.hash);
+  try { if (a) localStorage.setItem('pd3dAcceso', JSON.stringify(a)); else a = JSON.parse(localStorage.getItem('pd3dAcceso') || 'null'); } catch (e) { }
+  return { leer, ...(a || {}) };
+})();
+const K = ACCESO.k || '';
+let H = null, abierto = {}, selEnt = '', forzar = false, entVista = [], enviados = {};
+const LS = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { } } };
+try { enviados = JSON.parse(LS.get('pd3dCel') || '{}') || {}; } catch (e) { }
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+function uber(d, entrega) {
+  const q = ['action=setPickup'], m = String(d.ubicacion || '').match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/), L = H.lab;
+  const doc = (k) => m ? [k + '[latitude]=' + m[1], k + '[longitude]=' + m[2]] : (d.dir ? [k + '[formatted_address]=' + encodeURIComponent(d.dir)] : []);
+  const lab = (k) => [k + '[latitude]=' + L.lat, k + '[longitude]=' + L.lng, k + '[nickname]=' + encodeURIComponent(L.nombre)];
+  if (entrega) q.push(...lab('pickup'), ...doc('dropoff'), 'dropoff[nickname]=' + encodeURIComponent(d.doctor || d.nombre || 'Doctor'));
+  else q.push(...doc('pickup'), 'pickup[nickname]=' + encodeURIComponent(d.nombre || 'Doctor'), ...lab('dropoff'));
+  return 'https://m.uber.com/ul/?' + q.join('&');
+}
+function donde(d) {
+  const t = d.dir || d.ubicacion;
+  return t ? `📍 ${esc(t)}${d.indicaciones ? ' · ' + esc(d.indicaciones) : ''}${d.horario ? ' · ' + esc(d.horario) : ''}` : '📍 Sin dirección guardada: escríbela en Uber';
+}
+function bloque(id, entrega, d) {
+  return `<div class="paso">1 · Pide el Uber</div><a class="btn b1" href="${uber(d, entrega)}" target="_blank" onclick="intento(${entrega ? 1 : 0})">Abrir Uber ${entrega ? '(del lab al doctor)' : '(del doctor al lab)'}</a>
+  <div class="s">En Uber elige <b>Envíos</b> y pídelo.</div>
+  <div class="paso">2 · Manda el link por WhatsApp</div>
+  <div class="s">En Uber toca <b>Compartir</b> (o “Compartir estado del viaje”) → <b>WhatsApp</b> → chat <b>PD3D Avisos</b> (55 1441 2019). Te contesta “✓ Registrado” y los avisos salen solos. Ya no tienes que regresar aquí.</div>
+  <div class="paso">O pega el link aquí</div>
+  <div class="fila"><input id="lk-${id}" placeholder="https://trip.uber.com/…" inputmode="url" autocomplete="off"><button onclick="pegar('${id}')">Pegar</button></div>
+  <input id="co-${id}" type="number" inputmode="numeric" placeholder="Costo $ (opcional)">
+  <button class="btn b2" id="gu-${id}" onclick="guardar('${id}')">Guardar</button><div id="re-${id}" class="s"></div>`;
+}
+function pintar(txt) {
+  if (!txt) { $('#act').textContent = 'Todavía no hay datos de la PC de avisos.'; return; }
+  const r = JSON.parse(txt); H = r.hoy || {}; const pend = r.pendientes || [];
+  if (!H.entregar) { $('#act').textContent = 'Todavía no hay datos de la PC de avisos.'; return; }
+  $('#act').textContent = 'Actualizado ' + (H.actualizado || '').slice(11) + ' · se refresca solo';
+  const viejo = H.actualizado && (Date.now() - new Date(H.actualizado.replace(' ', 'T') + ':00').getTime()) > 12 * 60e3;
+  $('#avisoPC').classList.toggle('hid', !viejo);
+  $('#avisoPC').textContent = 'La PC de avisos no ha actualizado desde las ' + (H.actualizado || '').slice(11) + '. Lo que guardes aquí se registra en cuanto esté prendida.';
+  const ent = H.entregar.filter((c) => !enviados[c.carpeta]);
+  $('#nEnt').textContent = ent.length || ''; $('#nEnt').style.display = ent.length ? '' : 'none';
+  if (forzar || !Object.keys(abierto).length) {
+    forzar = false; entVista = ent;
+    $('#ent').innerHTML = ent.length ? ent.map((c, i) => `<div class="card"><div class="t">#${c.num} · ${esc(c.doctor)}</div><div class="s">${esc(c.trabajo)}${c.etapa === 'Pagado' ? ' · <span class="ok">pagado</span>' : ''}</div><div class="s">${donde(c)}</div>
+      ${c.carpeta === selEnt ? bloque('e', true, c) : `<button class="btn bsec" onclick="abrir(${i})">Mandarlo con Uber</button>`}</div>`).join('') : '<div class="vacio">No hay trabajos terminados por entregar.</div>';
+  }
+  const cam = H.camino || [], rec = H.recientes || [];
+  $('#nCam').textContent = cam.filter((x) => x.activo).length || ''; $('#nCam').style.display = cam.some((x) => x.activo) ? '' : 'none';
+  $('#cam').innerHTML = (pend.length ? `<div class="card"><div class="t">Mandado a la PC</div>${pend.map((p) => `<div class="s">⏳ ${esc(p)} · se registra en 1 a 2 minutos</div>`).join('')}</div>` : '') +
+    (cam.length ? cam.map((x) => `<div class="card"><div class="t">${esc(x.tipo)} · ${esc(x.nombre)}</div><div class="s">${x.activo ? esc(x.estado || 'Pedido') : 'Terminado'}${x.rep ? ' · ' + esc(x.rep) : ''}${x.placa ? ' · ' + esc(x.placa) : ''} · ${esc(String(x.creado).slice(11))}</div>${x.link ? `<a class="btn bsec" href="${esc(x.link)}" target="_blank">Ver en el mapa</a>` : ''}</div>`).join('') : '<div class="vacio">No hay envíos en camino.</div>') +
+    (rec.length ? `<div class="card"><div class="t">Últimos registros</div>${rec.map((x) => `<div class="s"><span class="${x.ok ? 'ok' : 'mal'}">${x.ok ? '✓' : '✗'}</span> ${esc(x.hora)} · ${esc(x.texto)}</div>`).join('')}</div>` : '');
+  pintarDocs();
+}
+function pintarDocs() {
+  if (!H || !H.doctores) return;
+  const q = norm($('#busca').value).trim();
+  const l = q ? H.doctores.filter((d) => norm(d.mostrar).includes(q)).slice(0, 12) : [];
+  $('#docs').innerHTML = q ? (l.length ? l.map((d) => `<div class="doc" onclick="elegir('${esc(d.id)}')"><b>${esc(d.mostrar)}</b><div class="s">${donde(d)}</div></div>`).join('') : '<div class="s" style="padding:10px 4px">No encontré a ese doctor.</div>') : '<div class="s" style="padding:8px 4px">Escribe parte del nombre.</div>';
+}
+function elegir(id) {
+  const d = H.doctores.find((x) => x.id === id); if (!d) return;
+  $('#busca').value = ''; pintarDocs();
+  $('#recSel').innerHTML = `<div class="card"><div class="t">Recoger con ${esc(d.nombre)}</div><div class="s">${donde(d)}</div>${bloque('r', false, d)}<div class="s">Si todavía no tienes el link, guarda sin link y lo pegas en la PC después.</div></div>`;
+  $('#recSel').dataset.id = id;
+}
+function intento(entrega) {
+  let o;
+  if (entrega) { const c = H.entregar.find((x) => x.carpeta === selEnt); if (!c) return; o = { tipo: 'entrega', carpeta: c.carpeta, doctor: c.doctor }; }
+  else o = { tipo: 'recoleccion', doctorId: $('#recSel').dataset.id };
+  try { fetch(API, { method: 'POST', body: JSON.stringify({ k: K, intento: o }) }); } catch (e) { }
+}
+function abrir(k) {
+  abierto = {}; selEnt = '';
+  if (k !== '' && entVista[k]) { abierto.e = true; selEnt = entVista[k].carpeta; }
+  forzar = true; cargar();
+}
+async function pegar(id) {
+  try { const t = await navigator.clipboard.readText(); $('#lk-' + id).value = (t.match(/https:\/\/\S+/) || [t])[0]; }
+  catch (e) { $('#lk-' + id).focus(); $('#re-' + id).innerHTML = 'Mantén presionado el cuadro y elige <b>Pegar</b>.'; }
+}
+function guardar(id) {
+  const lk = ($('#lk-' + id).value.match(/https:\/\/\S+/) || [''])[0], co = $('#co-' + id).value;
+  const re = $('#re-' + id), bt = $('#gu-' + id);
+  let o;
+  if (id === 'r') { o = { tipo: 'recoleccion', doctorId: $('#recSel').dataset.id, link: lk, costo: co }; }
+  else {
+    if (!lk) { re.innerHTML = '<span class="mal">Pega primero el link de Uber.</span>'; return; }
+    const c = H.entregar.find((x) => x.carpeta === selEnt); if (!c) return;
+    o = { tipo: 'entrega', carpeta: c.carpeta, link: lk, costo: co, doctor: c.doctor };
+  }
+  if (lk && !/^https:\/\/trip\.uber\.com\//.test(lk) && !/share_token=/.test(lk)) { re.innerHTML = '<span class="mal">Ese link no es de Uber. Debe empezar con https://trip.uber.com/</span>'; return; }
+  bt.disabled = true; bt.textContent = 'Guardando…';
+  llamar(o).then((r) => {
+    bt.textContent = 'Guardado ✓';
+    if (o.tipo === 'entrega') {
+      enviados[o.carpeta] = Date.now(); LS.set('pd3dCel', JSON.stringify(enviados));
+      const c = H.entregar.find((x) => x.carpeta === o.carpeta), wa = c && c.wa;
+      const msg = String(H.ruta || '').replace('{link}', lk).replace(/^.*\{repartidor\}.*$\n?/m, '').replace('{repartidor}', '');
+      re.innerHTML = '<span class="ok">Listo. Los avisos de "5 min" y "ya llegó" le llegan solos al doctor.</span>' +
+        (wa ? `<a class="btn b3" href="${WA}${wa.replace(/\D/g, '')}?text=${encodeURIComponent(msg)}" target="_blank">3 · Avisarle por WhatsApp (opcional)</a>` : '') +
+        '<button class="btn bsec" onclick="abrir(\'\')">Terminé</button>';
+    } else re.innerHTML = '<span class="ok">Listo. La recolección queda registrada; los avisos al lab salen solos.</span>';
+    setTimeout(cargar, 1500);
+  }).catch((e) => { bt.disabled = false; bt.textContent = 'Guardar'; re.innerHTML = '<span class="mal">' + esc(e.message || e) + '</span>'; });
+}
+const API = 'https://script.google.com/macros/s/' + ACCESO.id + '/exec';
+const WA = 'https:' + '/' + '/wa.me/';
+async function llamar(post) {
+  const r = post ? await fetch(API, { method: 'POST', body: JSON.stringify({ k: K, o: post }) }) : await fetch(API + '?k=' + encodeURIComponent(K) + '&api=hoy&_=' + Date.now());
+  const j = await r.json(); if (j && j.error) throw new Error(j.error); return j;
+}
+function cargar() { llamar().then((j) => pintar(JSON.stringify(j))).catch((e) => { $('#act').textContent = 'Sin conexión: ' + (e.message || e); }); }
+document.querySelectorAll('.tabs button').forEach((b) => b.onclick = () => {
+  document.querySelectorAll('.tabs button').forEach((x) => x.classList.toggle('on', x === b));
+  ['ent', 'rec', 'cam'].forEach((t) => $('#' + t).classList.toggle('hid', t !== b.dataset.t));
+});
+$('#busca').oninput = pintarDocs;
+for (const k in enviados) if (Date.now() - enviados[k] > 6 * 3600e3) delete enviados[k];
+if (K) {
+  cargar(); setInterval(() => { if (!document.hidden) cargar(); }, 30000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) cargar(); });
+} else {
+  $('#act').textContent = 'Falta tu link'; $('.tabs').classList.add('hid');
+  $('main').innerHTML = '<div class="card"><div class="t">Pega tu link de Envíos</div><div class="s">Solo se hace una vez en este teléfono.</div><input id="lkAcceso" autocomplete="off"><button class="btn b2" id="okAcceso">Entrar</button><div id="reAcceso" class="s"></div></div>';
+  $('#okAcceso').onclick = () => {
+    const a = ACCESO.leer($('#lkAcceso').value);
+    if (!a) { $('#reAcceso').innerHTML = '<span class="mal">Ese no es el link de Envíos. Cópialo completo.</span>'; return; }
+    location.hash = a.id + '.' + encodeURIComponent(a.k); location.reload();
+  };
+}
+</script></body></html>
