@@ -1,0 +1,3 @@
+mediabunny.js y aac.js: Mediabunny 1.66.8 (c) Vanilagy y colaboradores, licencia MPL-2.0. https://github.com/Vanilagy/mediabunny
+aac.js incluye el codificador AAC de FFmpeg, licencia LGPL-2.1. Unico cambio nuestro: la ruta de importacion.
+Letras Anton, Bodoni Moda y Bricolage Grotesque: licencia SIL OFL 1.1.

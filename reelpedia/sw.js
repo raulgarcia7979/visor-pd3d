@@ -1,0 +1,6 @@
+const V='reelpedia-1',IA='reelpedia-pesado-1',PESADO=/\/(ia|lib|letra)\//;
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>c.addAll(['./','index.html','app.js','motor.js','musica.js','recorte.js','manifest.webmanifest','icono-180.png','icono-192.png','ivantra.png','precision.png'].map(u=>new Request(u,{cache:'no-cache'})))).then(()=>caches.open(IA)).then(c=>c.addAll(['lib/mediabunny.js','lib/aac.js','letra/anton.woff2','letra/bodoni.woff2','letra/bodoni-i.woff2','letra/bricolage.woff2'])))});
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('reelpedia-')&&x!==V&&x!==IA).map(x=>caches.delete(x)))).then(()=>clients.claim())));
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
+ if(PESADO.test(u.pathname))return e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(r=>{if(r.ok){const k=r.clone();caches.open(IA).then(c=>c.put(e.request,k))}return r})));
+ e.respondWith(fetch(e.request,{cache:'no-cache'}).then(r=>{if(r.ok){const k=r.clone();caches.open(V).then(c=>c.put(e.request,k))}return r}).catch(()=>caches.match(e.request,{ignoreSearch:true})))});

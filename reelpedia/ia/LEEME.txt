@@ -1,0 +1,4 @@
+Recorte de fondo de Foto lista. Todo corre en el telefono; no se envia ninguna foto.
+- u2netp.onnx: modelo U-2-Net (portable), Xuebin Qin y otros, licencia Apache-2.0. https://github.com/xuebinqin/U-2-Net
+  Conversion a ONNX del proyecto rembg (MIT). https://github.com/danielgatis/rembg
+- ort*: ONNX Runtime Web 1.20.1, Microsoft, licencia MIT. https://github.com/microsoft/onnxruntime
