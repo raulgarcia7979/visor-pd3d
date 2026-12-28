@@ -1,21 +1,27 @@
 // Arma la línea de tiempo y dibuja cada cuadro. Mismo código para la vista previa y para el video final.
-import{W,H,lz,cl,mez,paso,sal3,sal5,inOut,rebota,rgba,contraste,azar}from'./base.js';
+import{W,H,lz,cl,mez,paso,sal3,sal5,inOut,rebota,rgba,lum,contraste,azar}from'./base.js';
 import{resuelve}from'./plantillas.js';import{filtro,efecto,transicion}from'./efectos.js';
 import{T,bloque,acomoda,familia,conCaja}from'./textos.js';
 export{W,H,lz,contraste};
 export const RITMOS={corto:.5,normal:1,largo:1.5};
 /* ---- línea de tiempo ---- */
 export function linea(clips,cfg,bpm){
- const E=resuelve(cfg),b=60/bpm;let base=Math.max(E.beats*RITMOS[cfg.ritmo],2)*b;while(base<1.1)base+=b;while(base>5.2&&base>2*b)base/=2;const seg=[];let t=0,i=0;const R=x=>Math.max(1,Math.round(x/b))*b;
+ const E=resuelve(cfg),b=60/bpm;let base=Math.max(E.beats*RITMOS[cfg.ritmo],2)*b;while(base<1.1)base+=b;while(base>5.2&&base>2*b)base/=2;const R=x=>Math.max(1,Math.round(x/b))*b;
+ const abre=!!(cfg.entrada&&(cfg.logo||cfg.marca)&&!clips[0]?.demo),arma=(base,clips)=>{const seg=[];let t=0,i=0;
  const largo=c=>{let d=base;if(c.tipo==='video'){const u=c.fin-c.ini;d=Math.max(b,Math.min(R(u),R(Math.max(base*4,8))));if(d>u)d=Math.max(b,Math.floor(u/b)*b)}return d};
- const mete=(tipo,cs,d,mas={})=>{seg.push({tipo,cs,t0:t,t1:t+d,k:seg.length,...mas});t+=d};
+ const mete=(tipo,cs,d,mas={})=>{seg.push({tipo,cs,t0:t,t1:t+d,k:seg.length-(abre?1:0),...mas});t+=d};
+ if(abre)mete('cierre',[],Math.ceil(1.7/b)*b,{abre:true});const ini=t;
  while(i<clips.length){const q=clips.length-i;
   if(E.lay==='par'&&q>1){mete('par',[clips[i],clips[i+1]],R(Math.max(base*2,3.6)));i+=2;continue}
-  if((E.lay==='collage'||E.lay==='catalogo')&&q>1&&!(E.lay==='catalogo'&&!seg.length&&cfg.titulo)){const n=E.lay==='catalogo'?Math.min(2,q):q===4||q===2?2:seg.length%2&&q>4&&q!==5?4:3;mete('grupo',clips.slice(i,i+n),R(Math.max(base*1.4,n*b*.5+1.7)));i+=n;continue}
-  const c=clips[i];let d=largo(c);if(!seg.length&&(cfg.titulo||cfg.sub)&&c.tipo==='foto')d=Math.max(d,Math.ceil(2.6/b)*b);
+  if((E.lay==='collage'||E.lay==='catalogo')&&q>1&&!(E.lay==='catalogo'&&!i&&cfg.titulo)){const n=E.lay==='catalogo'?Math.min(2,q):q===4||q===2?2:seg.length%2&&q>4&&q!==5?4:3;mete('grupo',clips.slice(i,i+n),R(Math.max(base*1.4,n*b*.5+1.7)));i+=n;continue}
+  const c=clips[i];let d=largo(c);if(!i&&(cfg.titulo||cfg.sub)&&c.tipo==='foto')d=Math.max(d,Math.ceil(2.6/b)*b);
   mete('uno',[c],d,E.lay==='polaroid'?{prev:clips.slice(Math.max(0,i-3),i)}:{});i++}
+ return{seg,t,ini}};
+ /* si la voz dura más que las fotos, primero las alarga y luego las repite */
+ const pide=Math.max(cfg.vozDur?cfg.vozDur+.6:0,cfg.minDur||0);let A=arma(base,clips),l=clips;while(clips.length&&A.t-A.ini<pide&&base+b<=(cfg.vozDur?4.2:3))A=arma(base+=b,l);while(clips.length&&A.t-A.ini<pide&&l.length<80)A=arma(base,l=[...l,...clips]);
+ const{seg}=A;let t=A.t;const mete=(tipo,cs,d)=>{seg.push({tipo,cs,t0:t,t1:t+d,k:seg.length});t+=d};
  let fin=null;if(cfg.cierre&&(cfg.logo||cfg.marca||cfg.contacto)){fin=t;mete('cierre',[],Math.ceil(3.1/b)*b)}
- return{seg,dur:t,b,fin,tr:Math.min(E.tr,b*1.4)}}
+ return{seg,s0:seg.find(s=>s.tipo!=='cierre')||seg[0],v0:A.ini+.2,dur:t,b,fin,tr:Math.min(E.tr,b*1.4)}}
 /* en qué momentos se ve cada clip */
 export function tramos(L){const o=[];L.seg.forEach((s,i)=>{const a=s.t0-(i?L.tr/2:0),z=s.t1+(i<L.seg.length-1?L.tr/2:0);for(const c of s.cs)o.push({c,s,a,z})});return o}
 export function tiempoVideo(c,s,t,vel){let u=t-s.t0;if(vel){const P=vel*4;u+=.62*P/(2*Math.PI)*Math.sin(2*Math.PI*u/P)}return cl(c.ini+u,c.ini,Math.max(c.ini,c.fin-.04))}
@@ -71,7 +77,7 @@ export class Motor{
   const bw=w*(zf+.03),bh=h*(zf+.03);g.drawImage(c.capas.fondo,x-(bw-w)/2-dir[0]*d*.5,y-(bh-h)/2-dir[1]*d*.25,bw,bh);g.drawImage(c.capas.pieza,cx-(cx-x)*zp+dir[0]*d,cy-(cy-y)*zp,w*zp,h*zp)}
  fondo(g,c,vel='rgba(10,21,34,.45)'){const b=c?.borroso;g.fillStyle='#0a1522';g.fillRect(0,0,W,H);if(b){const z=Math.max(W/b.width,H/b.height)*1.15;g.drawImage(b,(W-b.width*z)/2,(H-b.height*z)/2,b.width*z,b.height*z);g.fillStyle=vel;g.fillRect(0,0,W,H)}}
  escena(g,s,t,L,D){
-  const E=D.E,q=paso(s.t0-L.tr/2,s.t1+L.tr/2,t),u=t-s.t0,LL={x:0,y:0,w:W,h:H};if(s.tipo==='cierre')return this.cierre(g,u,D,L);
+  const E=D.E,q=paso(s.t0-L.tr/2,s.t1+L.tr/2,t),u=t-s.t0,LL={x:0,y:0,w:W,h:H};if(s.tipo==='cierre')return this.cierre(g,s.abre?u*1.35:u,s.abre?{...D,cfg:{...D.cfg,contacto:''}}:D,L);
   const c=s.cs[0];
   if(s.tipo==='par'){const x=u/(s.t1-s.t0),v=x<.3?0:x<.62?inOut(paso(.3,.62,x)):1,ida=v*(W+30)-15;this.toma(g,s.cs[0],LL,q,s,s.k,D,'suave');if(v>0){g.save();g.beginPath();g.rect(0,0,ida,H);g.clip();this.toma(g,s.cs[1],LL,q,s,s.k,D,'suave');g.restore()}filtro(g,E.fil,D.cfg.color);
    if(v>0&&v<1){g.fillStyle='#fff';g.fillRect(ida-4,0,8,H);g.beginPath();g.arc(ida,H*.5,46,0,7);g.fill();g.fillStyle='#14151a';for(const d of[-1,1]){g.beginPath();g.moveTo(ida+d*28,H*.5);g.lineTo(ida+d*11,H*.5-15);g.lineTo(ida+d*11,H*.5+15);g.fill()}}
@@ -99,7 +105,7 @@ export class Motor{
    if(c.sub){const sf=E.tx==='maquina'?'400 #px VT323':E.tx==='manuscrita'?'400 #px "Permanent Marker"':'600 #px Bricolage',f=acomoda(g,c.sub,sf,E.tx==='maquina'?68:rev?44:48,34,A,2),p=sal3(paso(.5,1.05,u));g.save();g.font=sf.replace('#',f.s);g.globalAlpha=out*p;g.textAlign=al?'center':'left';g.fillStyle=tinta;if(!oscura){g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=16*this.e}f.o.forEach((l,i)=>g.fillText(l,al?W/2:X,y+(i-f.o.length+1)*f.s*1.3+(1-p)*24));g.restore();y-=f.o.length*f.s*1.3+(S.pt==='cinta'?58:S.pt==='ultima'?52:34)}
    if(S.raya&&!rev){const r=sal5(paso(.5,1.5,u));g.save();g.globalAlpha=out;g.fillStyle=c.color;g.fillRect(X,y-6,250*r,4);g.restore();y-=48}
    if(c.titulo)bloque(g,this,c.titulo,S,{x:X,y,ancho:A,filas:3,u,color:c.color,tinta,b:L.b,out});return}
-  if(s.tipo==='grupo'&&lay==='catalogo'||pol)return;let tx=s.cs[0].texto,u2=u,fin=dur-u;
+  if(s.tipo==='grupo'&&lay==='catalogo'||pol||c.subs)return;let tx=s.cs[0].texto,u2=u,fin=dur-u;
   if(s.tipo==='par'){const m=dur*.46;if(u>=m){tx=s.cs[1].texto;u2=u-m}else fin=m-u}else if(s.tipo==='grupo')tx=s.cs.map(c=>c.texto).find(Boolean);
   if(!tx)return;const G=S.leg,out=1-paso(0,.25,.3-fin);
   if(!oscura&&!G.pt?.startsWith('caja')&&!conCaja(E.tx)&&G.pt!=='turno'){const a=g.createLinearGradient(0,H*.58,0,H*.9);a.addColorStop(0,'rgba(6,12,20,0)');a.addColorStop(1,'rgba(6,12,20,.62)');g.fillStyle=a;g.fillRect(0,H*.58,W,H*.42)}
@@ -122,6 +128,9 @@ export class Motor{
   if(c.marca){const may=/Anton|Unbounded|VT323/.test(fu),t=may?c.marca.toUpperCase():c.marca,f=acomoda(g,t,fu,lo?88:150,44,880,2);g.font=fu.replace('#',f.s);g.fillStyle=tinta;f.o.forEach((l,i)=>{const p=sal5(paso(d0+i*.12,d0+.7+i*.12,u));g.globalAlpha=p;g.fillText(l,W/2,y+i*f.s*1.12+(1-p)*46)});y+=(f.o.length-1)*f.s*1.12+96}
   if(c.contacto){const f=acomoda(g,c.contacto,'600 #px Bricolage',48,34,860,2);g.font=`600 ${f.s}px Bricolage`;const p=sal5(paso(d0+.35,d0+.95,u)),w=Math.max(...f.o.map(l=>g.measureText(l).width))+90,h=f.o.length*f.s*1.3+48;g.globalAlpha=p;g.translate(0,(1-p)*40);g.fillStyle=c.color;g.beginPath();g.roundRect(W/2-w/2,y-34,w,h,h>130?36:h/2);g.fill();g.fillStyle=contraste(c.color);g.textBaseline='middle';f.o.forEach((l,i)=>g.fillText(l,W/2,y-10+f.s*.67+i*f.s*1.3))}
   g.restore()}
+ /* lo que dice la voz, palabra por palabra */
+ dice(g,t,L,D,titulo){const v=t-L.v0,G=D.cfg.subs?.find(x=>v>=x.a&&v<x.z);if(!G)return;const col=D.cfg.color,tx=G.p.map(x=>x.w).join(' '),fu='800 #px Bricolage',f=acomoda(g,tx,fu,104,60,900,2),y0=titulo?740:1330,z=mez(.86,1,rebota(paso(0,.16,v-G.a)));g.save();g.font=fu.replace('#',f.s);g.translate(W/2,y0);g.scale(z,z);g.lineJoin='round';g.textAlign='left';let n=0;const sp=g.measureText(' ').width;
+  f.o.forEach((l,i)=>{const P=l.split(' ').filter(Boolean),w=g.measureText(l.trim()).width;let x=-w/2;const y=i*f.s*1.14;for(const p of P){const q=G.p[n++],act=q&&v>=q.a&&v<(G.p[n]?.a??G.z);g.strokeStyle='#0a1522';g.lineWidth=f.s*.24;g.strokeText(p,x,y);g.fillStyle=act?(lum(col)<70?'#ffd23c':col):'#fff';g.fillText(p,x,y);x+=g.measureText(p).width+sp}});g.restore()}
  brillo(g,lo,x,y,w,h,p){if(p<=0||p>=1)return;const q=this.ctx(this.D);q.clearRect(0,0,W,H);q.drawImage(lo,x,y,w,h);q.globalCompositeOperation='source-in';const a=x-w*.3+w*1.6*p,G=q.createLinearGradient(a-90,y,a+90,y+70);G.addColorStop(0,'rgba(255,255,255,0)');G.addColorStop(.5,'rgba(255,255,255,.85)');G.addColorStop(1,'rgba(255,255,255,0)');q.fillStyle=G;q.fillRect(0,0,W,H);g.drawImage(this.D,0,0,W,H)}
  /* cuadro completo en el tiempo t */
  pinta(lienzo,t,L,D){
@@ -131,5 +140,5 @@ export class Motor{
   if(p<=0||p>=1||!S[b]||k==='corte'){const s=S[k==='corte'&&S[b]?(p<.5?a:b):p>=1?b:a];g.save();this.escena(g,s,t,L,D);g.restore()}
   else{for(const[c,s]of[[this.A,S[a]],[this.B,S[b]]]){const q=this.ctx(c);q.save();this.escena(q,s,t,L,D);q.restore()}this.ctx(lienzo);transicion(k,this,g,p,b,D.cfg.color,t)}
   let corte=-1;for(let j=1;j<S.length;j++){const d=t-S[j].t0;if(d>=0&&d<.2)corte=d}
-  const x={b:L.b,corte,color:D.cfg.color,cierre:S[i].tipo==='cierre'};for(const f of D.E.ef){this.ctx(lienzo);efecto(f,this,g,lienzo,t,x)}this.ctx(lienzo)}
+  const x={b:L.b,corte,color:D.cfg.color,cierre:S[i].tipo==='cierre'};for(const f of D.E.ef){this.ctx(lienzo);efecto(f,this,g,lienzo,t,x)}this.ctx(lienzo);if(D.cfg.subs&&S[i].tipo!=='cierre')this.dice(g,t,L,D,S[i]===L.s0&&!!D.cfg.titulo&&D.E.lay!=='polaroid')}
 }
