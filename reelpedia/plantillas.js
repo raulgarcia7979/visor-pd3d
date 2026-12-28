@@ -21,7 +21,7 @@ export const PLANTILLAS={
  camara2000:p('Cámara 2000','retro',{tx:'maquina',tt:['flash'],tr:.2,mov:'vaiven',m:'l:limit-70',fil:'vivido',ef:['fecha','destello'],color:'#ff9a2e'}),
  blancoynegro:p('Blanco y negro','retro',{tx:'contorno',tt:['negro','disolver'],tr:.6,mov:'acerca',m:'l:patron-saint-of-heists',fil:'byn',ef:['grano'],color:'#ffffff'}),
  comparar:p('Antes y después','venta',{lay:'par',tx:'limpio',tt:['empuje'],m:'calle'}),
- ivantra:p('Ivantra','venta',{tx:'bloque',tt:['panel'],tr:.6,mov:'acerca',m:'impulso',ef:['linea'],color:'#ff6a00'}),
+ ivantra:p('Paneles','venta',{tx:'bloque',tt:['panel'],tr:.6,mov:'acerca',m:'impulso',ef:['linea'],color:'#ff6a00'}),
  promo:p('Promoción','venta',{tx:'cinta',tt:['tiras','zoom'],mov:'golpe',tr:.35,m:'l:downtown-boogie',fil:'vivido',ef:['temblor'],color:'#f7d038'}),
  catalogo:p('Catálogo','venta',{lay:'catalogo',tx:'limpio',tt:['empuje','cortina'],tr:.5,m:'l:funkeriffic',color:'#ff6a00'}),
  grabando:p('Detrás de cámaras','venta',{tx:'maquina',tt:['corte','flash'],tr:.2,mov:'vaiven',m:'calle',ef:['rec'],color:'#ff3b30'}),

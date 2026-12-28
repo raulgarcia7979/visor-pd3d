@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <title>Reelpedia</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex"><meta name="theme-color" content="#0a1522">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.webmanifest?2"><link rel="icon" href="icono-192.png?2"><link rel="apple-touch-icon" href="icono-180.png?2">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Reelpedia">
 <style>
@@ -77,7 +77,28 @@ progress{width:100%;height:12px;accent-color:var(--rojo);margin:14px 0}dialog .f
  .chips{flex-wrap:wrap;overflow:visible}.arriba{grid-template-columns:1fr}.arriba .suerte{order:-1}#estilos{grid-template-columns:repeat(4,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
-<header><h1><img src="icono-180.png?2" alt=""><span>Reelpedia<small>de ivantra</small></span></h1><label class="b sube" id="agrega">Agregar<input id="archivos" type="file" accept="image/*,video/*" multiple></label><button id="crear" class="fuerte" disabled>Crear video</button></header>
+<div id="arranque"><style>
+@font-face{font-family:Montserrat;src:url(letra/montserrat.woff2);font-weight:700;font-display:block}
+#arranque{position:fixed;inset:0;z-index:50;background:#fff;color:#0a1522;display:grid;place-content:center;justify-items:center;gap:22px;transition:opacity .45s,transform .45s}
+#arranque.fuera{opacity:0;transform:scale(1.04);pointer-events:none}
+#arranque svg{width:min(42vw,190px);overflow:visible}
+#arranque .a{animation:palo .7s cubic-bezier(.2,.9,.25,1) both}#arranque .b{animation:curva .8s .16s cubic-bezier(.2,.9,.25,1) both}
+#arranque .p{fill:#0a1522;transform-box:fill-box;transform-origin:center;animation:play .9s .75s cubic-bezier(.2,.9,.25,1) both}
+#arranque b{font:700 clamp(38px,11vw,54px)/1 Montserrat,system-ui,sans-serif;letter-spacing:-.035em;overflow:hidden;padding-bottom:.14em;display:block}#arranque b span{display:inline-block;animation:nombre .7s .6s cubic-bezier(.2,.9,.25,1) both}
+#arranque small{font:600 17px/1 Bricolage,system-ui,sans-serif;color:#59636e;margin-top:-16px;animation:sale .6s 1.05s both}
+#carga{width:150px;height:4px;border-radius:2px;background:#e4e8ec;overflow:hidden;margin-top:14px}#carga i{display:block;height:100%;width:100%;background:#ff6a00;transform:scaleX(.04);transform-origin:left;transition:transform .35s}
+@keyframes palo{from{opacity:0;transform:translateY(-420px)}}@keyframes curva{from{opacity:0;transform:translateX(480px)}}@keyframes play{0%{opacity:0;transform:scale(0)}45%{opacity:1;transform:scale(1.25)}100%{opacity:1;transform:scale(1)}}@keyframes nombre{from{transform:translateY(110%)}}@keyframes sale{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){#arranque *{animation:none!important}}
+</style><svg viewBox="200 168 650 688" aria-hidden="true"><defs>
+<clipPath id="t"><path d="M212 262Q212 180 294 180H348Q388 180 388 220V764Q388 844 308 844H252Q212 844 212 804Z"/></clipPath>
+<clipPath id="b"><path fill-rule="evenodd" clip-rule="evenodd" d="M416 180H604A206 206 0 0 1 676 579L812 776Q858 844 776 844H690Q646 844 621 807L478 596H416ZM486 300V476L640 388Z"/></clipPath>
+
+</defs><g class="a"><g clip-path="url(#t)"><rect x="200" y="170" width="200" height="690" fill="#263342"/>
+<path d="M200 170H400V330L200 470Z" fill="#33414f"/><path d="M200 470L400 330V600Z" fill="#1c2836"/><path d="M200 470L400 600L200 760Z" fill="#141f2c"/><path d="M200 760L400 600V860H200Z" fill="#0c1520"/><path d="M400 700V860H270Z" fill="#060d16"/>
+<path d="M262 356L276 350L352 620Z" fill="#ff8a1a"/></g></g><g class="b"><g clip-path="url(#b)"><rect x="400" y="170" width="480" height="690" fill="#ff6a00"/>
+<path d="M400 170H700L560 290L400 330Z" fill="#f0350a"/><path d="M600 170H830V330L700 280Z" fill="#d91400"/><path d="M700 280L830 330V470L640 388Z" fill="#ff5208"/><path d="M640 388L830 470L700 620L486 476Z" fill="#ff7d0f"/><path d="M400 330L486 300V476L400 600Z" fill="#ff5a05"/><path d="M400 600L486 476L700 600L560 720Z" fill="#ff9226"/><path d="M640 560L740 560L900 860H760Z" fill="#ff6a00"/><path d="M560 640L640 560L800 860H640Z" fill="#ffa238"/><path d="M760 700L900 860H680Z" fill="#f0480a"/></g></g><path class="p" d="M498 322V454L612 388Z"/></svg>
+<div><b><span>Reelpedia</span></b></div><small>de Ivantra</small><div id="carga" role="progressbar" aria-label="Cargando"><i></i></div></div>
+<header><h1><img src="icono-180.png?2" alt=""><span>Reelpedia<small>de Ivantra</small></span></h1><label class="b sube" id="agrega">Agregar<input id="archivos" type="file" accept="image/*,video/*" multiple></label><button id="crear" class="fuerte" disabled>Crear video</button></header>
 <main id="foro"><canvas id="lienzo" width="540" height="960" role="img" aria-label="Vista previa del reel"></canvas>
  <div id="inicio"><label class="b fuerte sube">Elegir fotos y videos<input id="archivos0" type="file" accept="image/*,video/*" multiple></label></div>
  <div id="aviso" role="status" hidden></div></main>
@@ -85,5 +106,5 @@ progress{width:100%;height:12px;accent-color:var(--rojo);margin:14px 0}dialog .f
 <div id="cinta" aria-label="Fotos y videos del reel"></div>
 <section id="abajo"><div id="panel" role="tabpanel"></div><nav role="tablist"></nav></section>
 <dialog id="hoja"></dialog>
-<script src="recorte.js"></script><script type="module" src="app.js?2"></script>
+<script src="recorte.js"></script><script type="module" src="app.js?3"></script>
 </body></html>
